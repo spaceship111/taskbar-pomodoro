@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pomodoro</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='19' rx='11' ry='10' fill='%23ff6b57'/%3E%3Cpath d='M16 10c2-5 7-6 8-4-4 1-5 4-5 7' fill='%237ec27a'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body data-mode="focus" data-status="idle" data-layout="full">
+    <div class="tiny-bar" id="tiny-bar">
+      <span class="tiny-mark" aria-hidden="true">🍅</span>
+      <span class="tiny-clock" id="tiny-clock">25:00</span>
+      <span class="tiny-mode" id="tiny-mode">Focus</span>
+      <button type="button" class="tiny-btn tiny-go" id="tiny-toggle">Go</button>
+      <button type="button" class="tiny-btn" id="tiny-skip">Skip</button>
+      <button type="button" class="tiny-btn" id="tiny-full" title="Restore the full window">Full</button>
+      <span class="tiny-progress" id="tiny-progress"></span>
+    </div>
+    <div class="sky" aria-hidden="true">
+      <span class="blob b1"></span>
+      <span class="blob b2"></span>
+      <span class="blob b3"></span>
+      <span class="dot d1"></span>
+      <span class="dot d2"></span>
+      <span class="dot d3"></span>
+      <span class="dot d4"></span>
+    </div>
+
+    <header class="top">
+      <div class="brand">
+        <span class="brand-tomato" aria-hidden="true">🍅</span>
+        <div>
+          <strong>Pomodoro</strong>
+          <em>a little tomato, a little time</em>
+        </div>
+      </div>
+      <div class="top-meta">
+        <time id="wall-clock">--:--</time>
+        <button type="button" class="ghost" id="layout-toggle" title="Shrink to a menu-bar strip">Tiny</button>
+        <button type="button" class="ghost" id="pin-window" title="Keep this window on top, or let it sit behind other windows">Unpin</button>
+        <button type="button" class="ghost" id="open-settings">Tweak</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="timer-panel sticker" aria-label="Timer">
+        <p class="eyebrow" id="mode-label">Focus time</p>
+        <div class="ring-wrap">
+          <svg class="ring" viewBox="0 0 280 280" aria-hidden="true">
+            <circle class="ring-track" cx="140" cy="140" r="118" />
+            <circle class="ring-remain" cx="140" cy="140" r="118" />
+            <circle class="ring-elapsed" id="ring" cx="140" cy="140" r="118" />
+          </svg>
+          <div class="mascot-wrap" aria-hidden="true">
+            <svg class="mascot" viewBox="0 0 160 160">
+              <defs>
+                <radialGradient id="tomato-shine" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#ffd0c6" stop-opacity="0.7" />
+                  <stop offset="45%" stop-color="#ff6b57" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <ellipse cx="80" cy="96" rx="62" ry="54" fill="#ff6b57" />
+              <ellipse cx="80" cy="96" rx="62" ry="54" fill="url(#tomato-shine)" />
+              <path d="M78 52c-2-18 14-28 28-20-12 4-16 14-18 24" fill="#5aa85a" />
+              <path d="M76 54C54 38 40 56 58 64c10-4 16-4 22 0" fill="#8ed18a" />
+              <path d="M86 54c22-18 38-2 20 10-8-4-14-4-22 0" fill="#6bb86a" />
+              <ellipse class="blush" cx="40" cy="104" rx="12" ry="7" />
+              <ellipse class="blush" cx="120" cy="104" rx="12" ry="7" />
+              <g class="face-awake">
+                <ellipse cx="58" cy="92" rx="8" ry="9" fill="#4a2c28" />
+                <ellipse cx="102" cy="92" rx="8" ry="9" fill="#4a2c28" />
+                <circle cx="55" cy="88" r="2.4" fill="#fff" />
+                <circle cx="99" cy="88" r="2.4" fill="#fff" />
+                <path class="mouth-smile" d="M66 116q14 14 28 0" fill="none" stroke="#4a2c28" stroke-width="4" stroke-linecap="round" />
+                <ellipse class="mouth-o" cx="80" cy="118" rx="8" ry="9" fill="#4a2c28" />
+                <path class="mouth-pause" d="M68 118q12-8 24 0" fill="none" stroke="#4a2c28" stroke-width="4" stroke-linecap="round" />
+              </g>
+              <g class="face-sleepy">
+                <path d="M50 94q10 10 20 0" fill="none" stroke="#4a2c28" stroke-width="4.5" stroke-linecap="round" />
+                <path d="M90 94q10 10 20 0" fill="none" stroke="#4a2c28" stroke-width="4.5" stroke-linecap="round" />
+                <path d="M70 118q10 8 20 0" fill="none" stroke="#4a2c28" stroke-width="4" stroke-linecap="round" />
+                <path class="zzz" d="M118 44h14l-14 14h14" fill="none" stroke="#7ec27a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+              </g>
+            </svg>
+            <span class="sparkle sp1">✦</span>
+            <span class="sparkle sp2">✧</span>
+            <span class="sparkle sp3">✦</span>
+          </div>
+        </div>
+        <p class="digits" id="clock"><span id="clock-min">25</span><span id="clock-sec" class="clock-sec">:00</span></p>
+        <p class="phase" id="phase-hint">Ready to grow this tomato?</p>
+        <div class="actions">
+          <div class="controls">
+            <button type="button" class="primary" id="toggle">Go</button>
+            <button type="button" class="secondary" id="reset">Reset</button>
+            <button type="button" class="secondary" id="skip">Skip</button>
+          </div>
+          <div class="modes" role="tablist" aria-label="Timer mode">
+            <button type="button" class="chip is-active" data-mode="focus">Focus</button>
+            <button type="button" class="chip" data-mode="short-break">Stretch</button>
+            <button type="button" class="chip" data-mode="long-break">Nap</button>
+          </div>
+        </div>
+        <div class="tomato-row" id="tomato-row" aria-hidden="true"></div>
+        <p class="session" id="session-meta">0 tomatoes today · 4 to a long nap</p>
+      </section>
+
+      <aside class="agenda" aria-label="Current task and calendar">
+        <section class="task-card sticker">
+          <p class="now-line">
+            <span class="eyebrow" id="task-kicker">Right now</span>
+            <span id="task-title">What are we growing?</span>
+          </p>
+          <p class="task-sub" id="task-sub" hidden></p>
+          <input id="task-input" type="text" maxlength="120" hidden />
+        </section>
+
+        <details class="cal-card sticker" open>
+          <summary class="cal-head">
+            <span class="eyebrow">On the vine</span>
+          </summary>
+          <button type="button" class="linkish" id="refresh-cal" hidden>Peek again</button>
+          <p class="cal-status" id="cal-status" hidden>Calendar not connected — connect once in Tweak</p>
+          <ol class="event-list" id="event-list"></ol>
+        </details>
+      </aside>
+    </main>
+
+    <div id="settings" class="settings-overlay" hidden>
+      <form id="settings-form" class="sheet">
+        <header>
+          <h2>Little tweaks</h2>
+          <button type="button" class="ghost" id="close-settings" aria-label="Close">Close</button>
+        </header>
+
+        <fieldset>
+          <legend>Timer</legend>
+          <label>Focus minutes <input name="focusMin" type="number" min="1" max="180" /></label>
+          <label>Short stretch <input name="shortBreakMin" type="number" min="1" max="60" /></label>
+          <label>Long nap <input name="longBreakMin" type="number" min="1" max="60" /></label>
+          <label>Nap after this many tomatoes <input name="longBreakEvery" type="number" min="2" max="12" /></label>
+          <label class="check"><input name="autoStart" type="checkbox" /> Auto-start the next session</label>
+          <label class="check"><input name="sound" type="checkbox" /> Tiny chime</label>
+          <label class="check"><input name="notify" type="checkbox" /> Desktop notifications</label>
+          <label class="check"><input name="followCalendar" type="checkbox" /> Use the current calendar event when a focus session starts</label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Google Calendar</legend>
+          <p class="help">
+            Connect once. The app remembers, and checks the calendar when you start a
+            focus — not in the background.
+          </p>
+          <p class="help">
+            Easiest path: paste your calendar’s secret iCal address.
+            In Google Calendar open <strong>Settings → your calendar → Integrate calendar → Secret address in iCal format</strong>.
+          </p>
+          <label>
+            iCal URL
+            <input name="icalUrl" type="url" placeholder="https://calendar.google.com/calendar/ical/…" />
+          </label>
+          <p class="help">
+            Or sign in with Google. Create an OAuth client ID (Web application) in
+            Google Cloud, enable the Calendar API, and add <code>http://localhost:5173</code>
+            as an authorized JavaScript origin.
+          </p>
+          <label>
+            Google OAuth client ID
+            <input name="googleClientId" type="text" placeholder="123.apps.googleusercontent.com" />
+          </label>
+          <div class="row">
+            <button type="button" class="secondary" id="connect-google">Sign in with Google</button>
+            <button type="button" class="secondary" id="disconnect-cal">Disconnect</button>
+          </div>
+        </fieldset>
+
+        <menu>
+          <button type="submit" class="primary" value="save" id="save-settings">Save</button>
+        </menu>
+      </form>
+    </div>
+
+    <div class="toast" id="toast" hidden></div>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,30 @@
+---
+description: Pomodoro app layout, launch, build, window, and taskbar icon
+alwaysApply: true
+---
+
+# Pomodoro
+
+Project root is `E:\project\pomodoro`. Daily use is `host\bin\Pomodoro.exe` only. Shortcuts run `wscript.exe //nologo start.vbs`, which starts that exe with no URL. The exe serves the page embedded in itself on `http://localhost:5173/`. Node is not required to run the timer.
+
+`npm start` (`node server.mjs`) is the other server for the same `dist` folder, and it also opens the exe. Only one listener can bind port 5173. If that Node process stops, the window stays up and shows "can't reach the page".
+
+Shortcuts, recreated by `npm run shortcut`:
+
+- Desktop: the current user's Desktop, `Pomodoro.lnk`
+- Start Menu: `Programs\Pomodoro.lnk`
+- Startup: `Programs\Startup\Pomodoro.lnk`
+
+Each shortcut's icon is `host\bin\Pomodoro.exe,0`. Working directory is the project root.
+
+Frontend sources are `index.html`, `src/main.js`, `src/style.css`, and `src/timer.js`. `server.mjs` serves `dist/`. The exe embeds that build, so a UI change needs `npm run host` (`scripts/build-host.ps1`, which runs `npm run build` and `csc`). Tests are `npm test` (`node --test src/*.test.js`). Node is `C:\Program Files\nodejs\node.exe`. Shell is PowerShell 5.1; chain commands with `;`.
+
+Host source is `host/Program.cs`. `scripts/build-host.ps1` compiles an x64 winexe to `host\bin\Pomodoro.exe` with `C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /target:winexe /platform:x64`. Reference System, System.Drawing, System.Windows.Forms, System.Web.Extensions, and the WebView2 DLLs in `host\bin`. Pass `/win32icon:host\pomodoro.ico` and `/resource:host\pomodoro.ico,PomodoroIcon.ico`. Also embed `dist` (via `host\site-manifest.txt`) and the three WebView2 DLLs. At startup the exe writes those DLLs to `%LOCALAPPDATA%\pomodoro-host\webview2` and loads them from there, so the finished exe does not need `dist` or the DLLs beside it. The Evergreen WebView2 Runtime stays a machine install. Stop `Pomodoro.exe` before replacing it. It locks the exe and `%LOCALAPPDATA%\pomodoro-webview`. Do not start a second exe against that folder. Keep the WebView2 DLLs in `host\bin` so `csc` can reference them.
+
+The visible window title stays exactly `Pomodoro`. Do not put the countdown in the caption. `scripts/frame.ps1` matches that exact title.
+
+Tiny mode is a borderless window at menu height (`SM_CYMENU`, 20px at 96 DPI), a cream strip, and it keeps the user's position. Full restores the framed rect in `%LOCALAPPDATA%\pomodoro-host.json`. Drag posts `{type:"move",dx,dy}`. Layout posts `{type:"layout",mode,id}`. Inside the exe, pin posts `{type:"pin",on}`. `/api/pin` and `/api/frame` are only the browser fallback. Do not use an Edge app window for the 20px strip.
+
+The ring counts down clockwise from 12. Large digits are the minutes, under the ring; seconds are smaller. `formatClock` stays `MM:SS`. Space starts or pauses, R resets, S skips. A calendar check runs when a 25-minute focus session starts. Inside the exe, the calendar download is a host message.
+
+Before the page reports a timer, the taskbar button is the tomato baked into the exe. After that, `DrawBadge` paints a 256px tomato: the digit is the remaining minutes, and only the last minute switches to seconds in `#FFD65A`. A pale band around that digit is the time left in the session: full at the start, shrinking clockwise from 12, one step per minute. When a session ends the icon flashes yellow until the next session is underway, and a three-note chime plays unless Tiny chime is off. `#E24B3A` for focus, `#2E8C48` for breaks, darker when paused, `#FFD65A` when time is up. The next session starts on its own. Windows 11 ignores a small `WM_SETICON`. Publish one large `HICON` through `WM_SETICON` for both sizes and through `SetClassLongPtr` for `GCLP_HICON` and `GCLP_HICONSM`, and keep that handle alive. `CreateIconIndirect` needs a zeroed monochrome mask and a bottom-up premultiplied 32-bit DIB. The page posts `{type:"timer",mode,status,seconds,fill,sound,alarm}`. Outside the last minute the post dedupe key is the remaining minute, so the badge and its bar update once a minute. In the last minute the key includes the seconds.

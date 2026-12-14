@@ -1,0 +1,7 @@
+node_modules
+dist
+.env
+.env.local
+pomodoro.log
+host/bin/Pomodoro.exe
+host/site-manifest.txt
